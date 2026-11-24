@@ -25,7 +25,7 @@ either, scripts retain the environment-variable configuration interface.
 The quantization stage initializes the frozen teacher and student master
 weights from the same benchmark-specific, post-RL BF16 checkpoint.
 
-TODO: Add checkpoint download links for each model and task group.
+Download the [Qwen3-8B checkpoints](../README.md#qwen3-8b-checkpoints) and set the matching BF16 path in `configs/local.env`.
 
 | Model | Registry key | Base model | Required checkpoint architecture |
 | --- | --- | --- | --- |

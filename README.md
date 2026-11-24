@@ -4,7 +4,7 @@
 
 [Website and cases](https://air-embodied-brain.github.io/SteerDistill/) · [Quickstart](#quickstart-qwen3-8b-on-bfcl-v4) · [Training](docs/training/README.md) · [Evaluation](docs/evaluation/README.md) · [For agents](#for-agents)
 
-**Paper:** [arXiv:2611.13410](https://arxiv.org/abs/2611.13410) · **Checkpoints:** TODO (download links)
+**Paper:** [arXiv:2611.13410](https://arxiv.org/abs/2611.13410) · [Model weights](#qwen3-8b-checkpoints)
 
 Quantization can cause LLM agents to overlook task requirements and environment
 conditions. SteerDistill helps the quantized student correct these mistakes in
@@ -37,6 +37,15 @@ run. WebShop, ALFWorld, and Search QA each use a task-specific checkpoint.
 [Model and data setup](docs/benchmarks.md) lists checkpoint paths, data sources,
 and environment requirements; the [precision guide](docs/training/precision.md)
 describes the quantization schemes and runtime backends.
+
+### Qwen3-8B checkpoints
+
+| Benchmark | BF16 (post-RL) | SteerDistill W4A16 |
+| --- | --- | --- |
+| BFCL V4 and τ²-Bench | [Qwen3-8B-AWM](https://huggingface.co/c1805301698/Qwen3-8B-AWM) | [Qwen3-8B-AWM-W4A16](https://huggingface.co/c1805301698/Qwen3-8B-AWM-W4A16) |
+| WebShop | [Qwen3-8B-WebShop](https://huggingface.co/c1805301698/Qwen3-8B-WebShop) | [Qwen3-8B-WebShop-W4A16](https://huggingface.co/c1805301698/Qwen3-8B-WebShop-W4A16) |
+| ALFWorld | [Qwen3-8B-ALFWorld](https://huggingface.co/c1805301698/Qwen3-8B-ALFWorld) | [Qwen3-8B-ALFWorld-W4A16](https://huggingface.co/c1805301698/Qwen3-8B-ALFWorld-W4A16) |
+| Search QA | [Qwen3-8B-SearchQA](https://huggingface.co/c1805301698/Qwen3-8B-SearchQA) | [Qwen3-8B-SearchQA-W4A16](https://huggingface.co/c1805301698/Qwen3-8B-SearchQA-W4A16) |
 
 ## Requirements
 
