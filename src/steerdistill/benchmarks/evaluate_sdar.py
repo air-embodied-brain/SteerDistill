@@ -1,5 +1,7 @@
 """Full native benchmark evaluation, using upstream task splits and rewards."""
 import argparse
+import copy
+import statistics
 from collections import defaultdict
 import json
 import multiprocessing
@@ -56,6 +58,27 @@ def evaluate_task(item):
         env.close()
 
 
+def evaluate_run(args, all_tasks, full_task_count):
+    scores = defaultdict(lambda: {"tasks": 0, "successes": 0, "reward_sum": 0.})
+    with multiprocessing.get_context("spawn").Pool(args.workers) as pool:
+        for count, (source, success, score) in enumerate(pool.imap_unordered(
+                evaluate_task, ((args, task) for task in all_tasks), chunksize=1), 1):
+            group = scores[source]
+            group["tasks"] += 1
+            group["successes"] += int(success)
+            group["reward_sum"] += score
+            if count % 100 == 0 or count == len(all_tasks):
+                print(f"STEER_EVAL_PROGRESS benchmark={args.benchmark} completed={count} expected={len(all_tasks)}", flush=True)
+    for group in scores.values():
+        group["score"] = 100 * group["successes"] / group["tasks"]
+    report = {"status": "complete", "benchmark": args.benchmark, "tasks": len(all_tasks),
+              "scope": "subset" if args.task_ids else "full", "full_split_tasks": full_task_count,
+              "metric": "EM" if args.benchmark == "search_qa" else "SR", "datasets": dict(scores),
+              "score": sum(group["score"] for group in scores.values()) / len(scores)}
+    (args.output / "scores.json").write_text(json.dumps(report, indent=2) + "\n")
+    print("STEER_EVAL_SIGNAL " + json.dumps(report), flush=True)
+    return report
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--benchmark", choices=("webshop", "alfworld", "search_qa"), required=True)
@@ -88,6 +111,7 @@ def main():
         all_tasks = [task for task in all_tasks if str(task["task_id"]) in selected]
         if {str(task["task_id"]) for task in all_tasks} != selected:
             raise ValueError("Task selection contains IDs outside the evaluation split")
+    seeds = [args.seed + index for index in range(3 if args.benchmark == "webshop" else 1)]
     args.output.mkdir(parents=True, exist_ok=True)
     manifest = {"generation_contract_version": 2, "benchmark": args.benchmark, "split": split, "seed": args.seed,
                 "runtime": model_identity(args.runtime), "tasks_hash": state_hash(all_tasks),
@@ -96,31 +120,36 @@ def main():
                 "max_tokens": os.getenv("MAX_TOKENS", "32768"),
                 "action_max_tokens": os.getenv("ACTION_MAX_TOKENS", "4096"),
                 "action_stop": "</action>" if args.benchmark in {"webshop", "alfworld"} else None}
+    if args.benchmark == "webshop":
+        manifest.update(repeats=3, seeds=seeds)
     manifest_path = args.output / "manifest.json"
     if manifest_path.exists() and json.loads(manifest_path.read_text()) != manifest:
         raise ValueError("Evaluation inputs changed; use a new output directory")
     manifest_path.write_text(json.dumps(manifest, indent=2) + "\n")
-    scores = defaultdict(lambda: {"tasks": 0, "successes": 0, "reward_sum": 0.})
+    reports = []
     with Runtime(args.runtime, args.model, args.gpus, int(os.getenv("EVAL_PORT", "34400")),
                  args.output / "runtime.log", quantized=True) as runtime:
         args.url = runtime.url
-        with multiprocessing.get_context("spawn").Pool(args.workers) as pool:
-            for count, (source, success, score) in enumerate(pool.imap_unordered(
-                    evaluate_task, ((args, task) for task in all_tasks), chunksize=1), 1):
-                group = scores[source]
-                group["tasks"] += 1
-                group["successes"] += int(success)
-                group["reward_sum"] += score
-                if count % 100 == 0 or count == len(all_tasks):
-                    print(f"STEER_EVAL_PROGRESS benchmark={args.benchmark} completed={count} expected={len(all_tasks)}", flush=True)
-    for group in scores.values():
-        group["score"] = 100 * group["successes"] / group["tasks"]
-    report = {"status": "complete", "benchmark": args.benchmark, "tasks": len(all_tasks),
-              "scope": "subset" if args.task_ids else "full", "full_split_tasks": full_task_count,
-              "metric": "EM" if args.benchmark == "search_qa" else "SR", "datasets": dict(scores),
-              "score": sum(group["score"] for group in scores.values()) / len(scores)}
-    (args.output / "scores.json").write_text(json.dumps(report, indent=2) + "\n")
-    print("STEER_EVAL_SIGNAL " + json.dumps(report), flush=True)
+        for index, seed in enumerate(seeds, 1):
+            run = copy.copy(args)
+            run.seed = seed
+            if args.benchmark == "webshop":
+                run.output = args.output / f"repeat_{index:02d}"
+                run.output.mkdir(parents=True, exist_ok=True)
+                run_manifest = {**manifest, "seed": seed, "repeat": index}
+                (run.output / "manifest.json").write_text(json.dumps(run_manifest, indent=2) + "\n")
+            report = evaluate_run(run, all_tasks, full_task_count)
+            reports.append({"repeat": index, "seed": seed, **report})
+    if args.benchmark == "webshop":
+        report = {"status": "complete", "benchmark": args.benchmark, "metric": "SR",
+                  "scope": "subset" if args.task_ids else "full", "full_split_tasks": full_task_count,
+                  "tasks_per_repeat": len(all_tasks), "repeats": len(reports),
+                  "total_evaluations": len(all_tasks) * len(reports), "runs": reports,
+                  "score": statistics.mean(row["score"] for row in reports),
+                  "score_std": statistics.stdev(row["score"] for row in reports),
+                  "aggregation": "mean SR across three repeats; sample standard deviation"}
+        (args.output / "scores.json").write_text(json.dumps(report, indent=2) + "\n")
+        print("STEER_EVAL_SIGNAL " + json.dumps(report), flush=True)
 
 
 if __name__ == "__main__":
