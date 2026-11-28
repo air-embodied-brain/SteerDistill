@@ -60,10 +60,9 @@ with four trials per task; the user simulator is separate from the student.
 ## WebShop
 
 Uses the WebShop-specific checkpoint and evaluates the same 500 held-out shopping
-goals three times (1,500 episodes total). The default sampling seeds are 42, 43,
-and 44; `--seed` changes the starting seed. Each repeat saves its trajectories
-and scores under `repeat_01/` through `repeat_03/`. The root `scores.json` reports
-mean success rate and sample standard deviation across the three repeats.
+goals six times (3,000 episodes total). The default sampling seeds are 42–47; `--seed` changes the starting seed. Each repeat saves its trajectories
+and scores under `repeat_01/` through `repeat_06/`. The root `scores.json` reports
+mean success rate and sample standard deviation across the six repeats.
 An explicit `--task-ids` selection is recorded as a subset evaluation.
 The catalog, search index, JDK, and Pyserini must be installed.
 

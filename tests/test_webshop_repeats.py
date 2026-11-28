@@ -4,6 +4,7 @@ import io
 import json
 from pathlib import Path
 import tempfile
+import statistics
 import unittest
 from unittest.mock import patch
 
@@ -22,7 +23,7 @@ class SerialPool:
 
 
 class WebShopRepeatsTest(unittest.TestCase):
-    def test_three_full_repeats_and_resume(self):
+    def test_six_full_repeats_and_resume(self):
         calls = []
 
         class Env:
@@ -50,7 +51,7 @@ class WebShopRepeatsTest(unittest.TestCase):
             task_id = int(prompt[0]['content'])
             run_seed = seed - task_id * 1009
             calls.append((run_seed, task_id))
-            return ('success' if task_id < {42: 350, 43: 355, 44: 360}[run_seed] else 'fail'), {}
+            return ('success' if task_id < (350 + (run_seed - 42) * 5) else 'fail'), {}
 
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -66,14 +67,14 @@ class WebShopRepeatsTest(unittest.TestCase):
                 context.return_value.Pool.side_effect = lambda _: SerialPool()
                 evaluator.main()
                 evaluator.main()  # Completed tasks must resume independently per repeat.
-                self.assertEqual(len(calls), 1500)
-                self.assertEqual(len(set(calls)), 1500)
+                self.assertEqual(len(calls), 3000)
+                self.assertEqual(len(set(calls)), 3000)
                 report = json.loads((root / 'scores.json').read_text())
-                self.assertEqual(report['total_evaluations'], 1500)
-                self.assertEqual(report['score'], 71.)
-                self.assertEqual(report['score_std'], 1.)
-                self.assertEqual([r['score'] for r in report['runs']], [70., 71., 72.])
-                for i in range(1, 4):
+                self.assertEqual(report['total_evaluations'], 3000)
+                self.assertEqual(report['score'], 72.5)
+                self.assertEqual(report['score_std'], statistics.stdev([70., 71., 72., 73., 74., 75.]))
+                self.assertEqual([r['score'] for r in report['runs']], [70., 71., 72., 73., 74., 75.])
+                for i in range(1, 7):
                     self.assertEqual(len(list((root / f'repeat_{i:02d}/tasks').glob('*.json'))), 500)
                 with patch('sys.argv', argv + ['--seed', '99']):
                     with self.assertRaisesRegex(ValueError, 'inputs changed'):
