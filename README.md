@@ -8,7 +8,7 @@ guidance at inference time.
 
 ## Demo
 
-https://github.com/user-attachments/assets/81ab7336-4070-4b1b-8a48-65eab021206a
+https://github.com/user-attachments/assets/d6ec6bcd-5942-4bce-87a7-7fbcfdbb1c0e
 
 ## News
 
