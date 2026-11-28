@@ -25,7 +25,19 @@ either, scripts retain the environment-variable configuration interface.
 The quantization stage initializes the frozen teacher and student master
 weights from the same benchmark-specific, post-RL BF16 checkpoint.
 
-Download the [Qwen3-8B checkpoints](../README.md#qwen3-8b-checkpoints) and set the matching BF16 path in `configs/local.env`.
+### Qwen3-8B downloads
+
+| Benchmark | BF16 (post-RL) | SteerDistill W4A16 |
+| --- | --- | --- |
+| BFCL V4 and τ²-Bench | [Qwen3-8B-AWM](https://huggingface.co/c1805301698/Qwen3-8B-AWM) | [Qwen3-8B-AWM-W4A16](https://huggingface.co/c1805301698/Qwen3-8B-AWM-W4A16) |
+| WebShop | [Qwen3-8B-WebShop](https://huggingface.co/c1805301698/Qwen3-8B-WebShop) | [Qwen3-8B-WebShop-W4A16](https://huggingface.co/c1805301698/Qwen3-8B-WebShop-W4A16) |
+| ALFWorld | [Qwen3-8B-ALFWorld](https://huggingface.co/c1805301698/Qwen3-8B-ALFWorld) | [Qwen3-8B-ALFWorld-W4A16](https://huggingface.co/c1805301698/Qwen3-8B-ALFWorld-W4A16) |
+| Search QA | [Qwen3-8B-SearchQA](https://huggingface.co/c1805301698/Qwen3-8B-SearchQA) | [Qwen3-8B-SearchQA-W4A16](https://huggingface.co/c1805301698/Qwen3-8B-SearchQA-W4A16) |
+
+Set the matching BF16 checkpoint path in `configs/local.env` for training.
+The W4A16 checkpoints are ready for inference and evaluation.
+
+### Supported model architectures
 
 | Model | Registry key | Base model | Required checkpoint architecture |
 | --- | --- | --- | --- |
