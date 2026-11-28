@@ -1,7 +1,9 @@
 # Evaluation
 
-Evaluate an exported quantized student checkpoint on the five benchmarks.
-All commands run from the repository root.
+The benchmark commands below accept a locally exported quantized student
+checkpoint or a [released Qwen3-8B W4A16 checkpoint](../benchmarks.md#qwen3-8b-downloads).
+Pass the local checkpoint directory as `--runtime`. Run all commands from the
+repository root.
 
 ## Settings
 
@@ -17,8 +19,8 @@ Search QA retrieves three passages per query. The paper uses GPT-5.6 as the
 tau2 user simulator at temperature 0; record its provider/model revision
 with each run. The simulator acts as part of the environment.
 
-Python evaluators accept the exported student directory. Architecture and
-tool parsers are read from the checkpoint; `--model` is the local serving name.
+Python evaluators read the architecture from the checkpoint and select the
+matching tool parser. `--model` is the local serving name.
 For W2A16 or W4A8, pass the training run's `--precision` value to
 `run_benchmark.sh eval`. See [precision settings](../training/precision.md)
 for runtime details and [benchmark setup](../benchmarks.md#evaluation) for

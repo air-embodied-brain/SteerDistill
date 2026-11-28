@@ -23,8 +23,9 @@ checkpoint and training run. Choose the model and task group below for each trai
 
 ## Qwen3-8B
 
-Set the `QWEN3_8B_*_MODEL` paths in `configs/local.env`, or place the four
-checkpoints under `models/qwen3_8b/` in the asset directory.
+Download the [post-RL BF16 checkpoints](../benchmarks.md#qwen3-8b-downloads).
+Set the `QWEN3_8B_*_MODEL` paths in `configs/local.env`, or place the checkpoints
+in their group directories under `models/qwen3_8b/` in the asset directory.
 
 ```bash
 # BFCL V4 + tau2-Bench: shared tool-use checkpoint

@@ -27,15 +27,20 @@ weights from the same benchmark-specific, post-RL BF16 checkpoint.
 
 ### Qwen3-8B downloads
 
-| Benchmark | BF16 (post-RL) | SteerDistill W4A16 |
+The release includes four checkpoint pairs. BFCL V4 and tau2-Bench share the
+AWM pair.
+
+| Benchmark | Post-RL BF16 | SteerDistill W4A16 |
 | --- | --- | --- |
-| BFCL V4 and τ²-Bench | [Qwen3-8B-AWM](https://huggingface.co/c1805301698/Qwen3-8B-AWM) | [Qwen3-8B-AWM-W4A16](https://huggingface.co/c1805301698/Qwen3-8B-AWM-W4A16) |
+| BFCL V4 and tau2-Bench | [Qwen3-8B-AWM](https://huggingface.co/c1805301698/Qwen3-8B-AWM) | [Qwen3-8B-AWM-W4A16](https://huggingface.co/c1805301698/Qwen3-8B-AWM-W4A16) |
 | WebShop | [Qwen3-8B-WebShop](https://huggingface.co/c1805301698/Qwen3-8B-WebShop) | [Qwen3-8B-WebShop-W4A16](https://huggingface.co/c1805301698/Qwen3-8B-WebShop-W4A16) |
 | ALFWorld | [Qwen3-8B-ALFWorld](https://huggingface.co/c1805301698/Qwen3-8B-ALFWorld) | [Qwen3-8B-ALFWorld-W4A16](https://huggingface.co/c1805301698/Qwen3-8B-ALFWorld-W4A16) |
 | Search QA | [Qwen3-8B-SearchQA](https://huggingface.co/c1805301698/Qwen3-8B-SearchQA) | [Qwen3-8B-SearchQA-W4A16](https://huggingface.co/c1805301698/Qwen3-8B-SearchQA-W4A16) |
 
-Set the matching BF16 checkpoint path in `configs/local.env` for training.
-The W4A16 checkpoints are ready for inference and evaluation.
+- For training, set the matching [checkpoint path variable](#checkpoint-paths)
+  in `configs/local.env` to the local BF16 checkpoint directory.
+- For evaluation, pass the local W4A16 checkpoint directory as `--runtime` in the
+  [benchmark commands](evaluation/README.md).
 
 ### Supported model architectures
 
@@ -48,6 +53,8 @@ The W4A16 checkpoints are ready for inference and evaluation.
 The Gemma route expects the text checkpoint. Model-specific FSDP wrapping and
 tool parsers are selected from the checkpoint architecture. Qwen3.5 requires
 the FLA training dependencies; Gemma inference uses eager execution.
+
+### Checkpoint paths
 
 Each model has four checkpoint groups. BFCL V4 and tau2-Bench share `tool_use`.
 

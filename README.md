@@ -1,51 +1,36 @@
 # SteerDistill
 
-**Quantizing LLM Agents via Closed-Loop Teacher Steering**
+**SteerDistill trains low-bit LLM agents with closed-loop teacher steering.**
+It distills verified corrections from failed rollouts so agents can act without
+guidance at inference time.
 
-[Website and cases](https://air-embodied-brain.github.io/SteerDistill/) · [Quickstart](#quickstart-qwen3-8b-on-bfcl-v4) · [Training](docs/training/README.md) · [Evaluation](docs/evaluation/README.md) · [For agents](#for-agents)
+**[Paper](https://arxiv.org/abs/2611.13410) | [Project and cases](https://air-embodied-brain.github.io/SteerDistill) | [Model weights](docs/benchmarks.md#qwen3-8b-downloads) | [Quickstart](#quickstart-qwen3-8b-on-bfcl-v4) | [Training](docs/training/README.md) | [Evaluation](docs/evaluation/README.md) | [For agents](#for-agents)**
 
-**Paper:** [arXiv:2611.13410](https://arxiv.org/abs/2611.13410) · [Model weights](#qwen3-8b-checkpoints)
+## Demo
 
-Quantization can cause LLM agents to overlook task requirements and environment
-conditions. SteerDistill helps the quantized student correct these mistakes in
-its own failure contexts, then internalizes the corrections for independent
-use at inference time.
+https://github.com/user-attachments/assets/81ab7336-4070-4b1b-8a48-65eab021206a
 
-1. **Closed-loop teacher steering.** The student retries a divergent turn from
-   the pre-error history and environment state. A frozen teacher refines its
-   guidance using execution feedback until the correction passes local verification.
-2. **Internalization.** The learner trains without guidance, matching the steered
-   student's predictions at corrected turns and the BF16 teacher's predictions
-   elsewhere. Locally verified corrections are retained even when the task
-   remains unsolved.
+## News
 
-The pipeline starts from task-specific, post-RL BF16 checkpoints and covers data
-preparation, clipping calibration, quantized model export, online distillation,
-and evaluation.
+- **2026-11:** Released Qwen3-8B post-RL BF16 and SteerDistill W4A16 checkpoints for all five benchmarks. [Download weights](docs/benchmarks.md#qwen3-8b-downloads).
+- **2026-11:** Released the SteerDistill [paper](https://arxiv.org/abs/2611.13410), code, and [project site](https://air-embodied-brain.github.io/SteerDistill). The paper ranked [#2 on Hugging Face Daily Papers](https://huggingface.co/papers/date/2026-11-12).
 
 ## Models and benchmarks
 
-| Model | Precision | Training guide |
-| --- | --- | --- |
-| Qwen3-8B | W4A16, W4A8, W2A16 | [Qwen3-8B](docs/training/README.md#qwen3-8b) |
-| Qwen3.5-4B | W4A16 | [Qwen3.5-4B](docs/training/README.md#qwen35-4b) |
-| Gemma 4 12B-it | W4A16 | [Gemma 4](docs/training/README.md#gemma-4-12b-it) |
+| Model          | Training precisions | Training guide                                    |
+| -------------- | ------------------- | ------------------------------------------------- |
+| Qwen3-8B       | W4A16, W4A8, W2A16  | [Qwen3-8B](docs/training/README.md#qwen3-8b)      |
+| Qwen3.5-4B     | W4A16               | [Qwen3.5-4B](docs/training/README.md#qwen35-4b)   |
+| Gemma 4 12B-it | W4A16               | [Gemma 4](docs/training/README.md#gemma-4-12b-it) |
 
-The five benchmarks are BFCL V4, tau2-Bench, WebShop, ALFWorld, and Search QA.
-For each model, BFCL V4 and tau2-Bench share one tool-use checkpoint and training
-run. WebShop, ALFWorld, and Search QA each use a task-specific checkpoint.
-[Model and data setup](docs/benchmarks.md) lists checkpoint paths, data sources,
-and environment requirements; the [precision guide](docs/training/precision.md)
-describes the quantization schemes and runtime backends.
+BFCL V4 and tau2-Bench share a tool-use checkpoint and training run for each
+model. WebShop, ALFWorld, and Search QA each use their own checkpoint and
+training run. See [benchmark setup](docs/benchmarks.md) for data and environment
+requirements and the [precision guide](docs/training/precision.md) for quantization
+schemes and runtime backends.
 
-### Qwen3-8B checkpoints
-
-| Benchmark | BF16 (post-RL) | SteerDistill W4A16 |
-| --- | --- | --- |
-| BFCL V4 and τ²-Bench | [Qwen3-8B-AWM](https://huggingface.co/c1805301698/Qwen3-8B-AWM) | [Qwen3-8B-AWM-W4A16](https://huggingface.co/c1805301698/Qwen3-8B-AWM-W4A16) |
-| WebShop | [Qwen3-8B-WebShop](https://huggingface.co/c1805301698/Qwen3-8B-WebShop) | [Qwen3-8B-WebShop-W4A16](https://huggingface.co/c1805301698/Qwen3-8B-WebShop-W4A16) |
-| ALFWorld | [Qwen3-8B-ALFWorld](https://huggingface.co/c1805301698/Qwen3-8B-ALFWorld) | [Qwen3-8B-ALFWorld-W4A16](https://huggingface.co/c1805301698/Qwen3-8B-ALFWorld-W4A16) |
-| Search QA | [Qwen3-8B-SearchQA](https://huggingface.co/c1805301698/Qwen3-8B-SearchQA) | [Qwen3-8B-SearchQA-W4A16](https://huggingface.co/c1805301698/Qwen3-8B-SearchQA-W4A16) |
+Download the post-RL BF16 starting weights and trained SteerDistill W4A16
+checkpoints for all five benchmarks from the [Qwen3-8B download table](docs/benchmarks.md#qwen3-8b-downloads).
 
 ## Requirements
 
@@ -84,7 +69,8 @@ chmod 600 configs/local.env
 Set checkpoint, data, environment, GPU, and API settings in `configs/local.env`.
 Launchers load this file automatically. The default route is Qwen3-8B with
 BFCL V4. See [local configuration](docs/benchmarks.md#local-configuration)
-for overrides and [checkpoints](docs/benchmarks.md#checkpoints) for model inputs.
+for overrides and the [Qwen3-8B download table](docs/benchmarks.md#qwen3-8b-downloads)
+for the default BF16 checkpoint.
 
 ### Check prerequisites
 
@@ -94,9 +80,11 @@ bash scripts/validate/preflight.sh
 
 ## Quickstart: Qwen3-8B on BFCL V4
 
-Prepare the [tool-use training inputs](docs/benchmarks.md#tool-use-training),
-set `QWEN3_8B_TOOL_USE_MODEL` in `configs/local.env` to the post-RL BF16
-checkpoint, and configure `SERPAPI_API_KEY` for web-search evaluation. Then run:
+Download Qwen3-8B-AWM (BF16) from the
+[checkpoint table](docs/benchmarks.md#qwen3-8b-downloads) and set
+`QWEN3_8B_TOOL_USE_MODEL` in `configs/local.env` to its local directory.
+Prepare the [tool-use training inputs](docs/benchmarks.md#tool-use-training)
+and configure `SERPAPI_API_KEY` for web-search evaluation. Then run:
 
 ```bash
 bash scripts/run/run_benchmark.sh full --model qwen3_8b --benchmark bfcl_v4
@@ -109,11 +97,11 @@ completed checkpoint. Outputs go to
 
 ## Documentation
 
-| Guide | Contents |
-| --- | --- |
-| [Data preparation](docs/data/README.md) | Training inputs and calibration preprocessing |
-| [Quantization and training](docs/training/README.md) | Model-specific commands and training outputs |
-| [Evaluation](docs/evaluation/README.md) | Benchmark protocols and checkpoint selection |
+| Guide                                                | Contents                                      |
+| ---------------------------------------------------- | --------------------------------------------- |
+| [Data preparation](docs/data/README.md)              | Training inputs and calibration preprocessing |
+| [Quantization and training](docs/training/README.md) | Model-specific commands and training outputs  |
+| [Evaluation](docs/evaluation/README.md)              | Benchmark protocols and checkpoint selection  |
 
 ## For agents
 
