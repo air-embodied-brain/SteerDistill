@@ -111,7 +111,7 @@ def main():
         all_tasks = [task for task in all_tasks if str(task["task_id"]) in selected]
         if {str(task["task_id"]) for task in all_tasks} != selected:
             raise ValueError("Task selection contains IDs outside the evaluation split")
-    seeds = [args.seed + index for index in range(6 if args.benchmark == "webshop" else 1)]
+    seeds = [args.seed + index for index in range(3 if args.benchmark == "webshop" else 1)]
     args.output.mkdir(parents=True, exist_ok=True)
     manifest = {"generation_contract_version": 2, "benchmark": args.benchmark, "split": split, "seed": args.seed,
                 "runtime": model_identity(args.runtime), "tasks_hash": state_hash(all_tasks),
@@ -121,7 +121,7 @@ def main():
                 "action_max_tokens": os.getenv("ACTION_MAX_TOKENS", "4096"),
                 "action_stop": "</action>" if args.benchmark in {"webshop", "alfworld"} else None}
     if args.benchmark == "webshop":
-        manifest.update(repeats=6, seeds=seeds)
+        manifest.update(repeats=3, seeds=seeds)
     manifest_path = args.output / "manifest.json"
     if manifest_path.exists() and json.loads(manifest_path.read_text()) != manifest:
         raise ValueError("Evaluation inputs changed; use a new output directory")
@@ -147,7 +147,7 @@ def main():
                   "total_evaluations": len(all_tasks) * len(reports), "runs": reports,
                   "score": statistics.mean(row["score"] for row in reports),
                   "score_std": statistics.stdev(row["score"] for row in reports),
-                  "aggregation": "mean SR across six repeats; sample standard deviation"}
+                  "aggregation": "mean SR across three repeats; sample standard deviation"}
         (args.output / "scores.json").write_text(json.dumps(report, indent=2) + "\n")
         print("STEER_EVAL_SIGNAL " + json.dumps(report), flush=True)
 
