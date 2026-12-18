@@ -12,6 +12,7 @@ https://github.com/user-attachments/assets/d6ec6bcd-5942-4bce-87a7-7fbcfdbb1c0e
 
 ## News
 
+- **2026-12:** [SteerDistill](https://arxiv.org/abs/2611.13410) has been accepted to **ICLR 2027**!
 - **2026-11:** Released Qwen3-8B post-RL BF16 and SteerDistill W4A16 checkpoints for all five benchmarks. [Download weights](docs/benchmarks.md#qwen3-8b-downloads).
 - **2026-11:** Released the SteerDistill [paper](https://arxiv.org/abs/2611.13410), code, and [project site](https://air-embodied-brain.github.io/SteerDistill). The paper ranked [#2 on Hugging Face Daily Papers](https://huggingface.co/papers/date/2026-11-12).
 
